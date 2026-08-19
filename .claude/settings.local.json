@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:unsplash.com)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000/services)",
+      "mcp__claude-in-chrome__computer",
+      "mcp__claude-in-chrome__browser_batch",
+      "Skill(artifact-design)",
+      "Skill(artifact-design:*)",
+      "Bash(npm install *)",
+      "Bash(python3 -c \"import defusedxml, lxml, PIL; print\\('ok'\\)\")",
+      "Bash(find / -iname \"soffice\" -maxdepth 4)",
+      "Bash(brew list *)",
+      "Bash(pip3 install *)",
+      "Bash(SKILL_DIR=\"/Users/dylannier/Library/Application Support/Claude/local-agent-mode-sessions/skills-plugin/8b4664d3-a592-41d0-b40c-2b9915184a56/76dcf367-4f9f-42ee-803b-1e883a087f2f/skills/pptx\"; head -40 \"$SKILL_DIR/scripts/office/validate.py\"; echo \"---\"; pip3 install python-pptx 2>&1 | tail -5)",
+      "Bash(node -e \"console.log\\(require\\('react-icons/gi'\\)\\)\")",
+      "Bash(node -e \"const i = require\\('react-icons/md'\\); console.log\\(Object.keys\\(i\\).filter\\(k=>/Speed|Trending|Build|Gear|Star|Track|Timeline|Shield|EmojiEvents|Bolt|Engineering|Handyman|Whatshot/.test\\(k\\)\\)\\)\")",
+      "Bash(node -e ' *)",
+      "Bash(node make_icons.js)",
+      "Bash(grep -E \"pptxgenjs|react-icons|^react$|react-dom|sharp\")",
+      "Bash(node icons.js)"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "zd-landscaping",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 3000
+    },
+    {
+      "name": "mowing-schedule",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["serve", "mowing-schedule", "-l", "5002"],
+      "port": 5002
+    }
+  ]
+}

@@ -1,0 +1,769 @@
+<title>July Mowing &amp; Payment Ledger</title>
+<style>
+  :root {
+    --ink: #1F2A1D;
+    --ink-dim: #5B6653;
+    --paper: #F9F8F2;
+    --panel: #FFFFFF;
+    --line: #DAD6C7;
+    --accent: #3F7D3A;
+    --accent-ink: #F3FAF1;
+    --warn: #B34A2C;
+    --warn-bg: #F6E4DB;
+    --biweekly: #2E6E8E;
+    --biweekly-bg: #DCEAF0;
+    --band: #22301E;
+    --band-ink: #EDEAE0;
+    --band-line: #3A4934;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #EDEAE0;
+      --ink-dim: #9CA695;
+      --paper: #14180F;
+      --panel: #1B2115;
+      --line: #33392C;
+      --accent: #6FBF63;
+      --accent-ink: #0E1A0C;
+      --warn: #E08659;
+      --warn-bg: #3A2418;
+      --biweekly: #6FB8D9;
+      --biweekly-bg: #16303B;
+      --band: #0E140B;
+      --band-ink: #EDEAE0;
+      --band-line: #2A3423;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ink: #EDEAE0;
+    --ink-dim: #9CA695;
+    --paper: #14180F;
+    --panel: #1B2115;
+    --line: #33392C;
+    --accent: #6FBF63;
+    --accent-ink: #0E1A0C;
+    --warn: #E08659;
+    --warn-bg: #3A2418;
+    --biweekly: #6FB8D9;
+    --biweekly-bg: #16303B;
+    --band: #0E140B;
+    --band-ink: #EDEAE0;
+    --band-line: #2A3423;
+  }
+  :root[data-theme="light"] {
+    --ink: #1F2A1D;
+    --ink-dim: #5B6653;
+    --paper: #F9F8F2;
+    --panel: #FFFFFF;
+    --line: #DAD6C7;
+    --accent: #3F7D3A;
+    --accent-ink: #F3FAF1;
+    --warn: #B34A2C;
+    --warn-bg: #F6E4DB;
+    --biweekly: #2E6E8E;
+    --biweekly-bg: #DCEAF0;
+    --band: #22301E;
+    --band-ink: #EDEAE0;
+    --band-line: #3A4934;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, "Segoe UI", "Avenir Next", Helvetica, Arial, sans-serif;
+  }
+  body { padding-bottom: 3rem; }
+
+  .band {
+    position: relative;
+    background: var(--band);
+    color: var(--band-ink);
+    padding: 1.75rem clamp(1rem, 4vw, 2.5rem) 1.5rem;
+    border-bottom: 1px solid var(--band-line);
+  }
+  .band-eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #A9BCA0;
+    margin: 0 0 0.4rem;
+  }
+  .band h1 {
+    margin: 0 0 0.35rem;
+    font-size: clamp(1.5rem, 3.4vw, 2.15rem);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .band p.sub {
+    margin: 0;
+    color: #C7D3BE;
+    font-size: 0.95rem;
+    max-width: 62ch;
+  }
+
+  .mower-scene {
+    position: absolute;
+    top: 14px;
+    right: clamp(1rem, 4vw, 2.5rem);
+    width: 108px;
+    height: 30px;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px var(--band-line);
+  }
+  .mower-strip {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      #3A6B31 0 7px,
+      #33602B 7px 14px
+    );
+  }
+  .mower-icon {
+    position: absolute;
+    bottom: 2px;
+    left: 4px;
+    width: 34px;
+    animation: mow 6s linear infinite;
+  }
+  .mower-icon svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    shape-rendering: crispEdges;
+  }
+  @keyframes mow {
+    0%   { transform: translateX(0) scaleX(1); }
+    48%  { transform: translateX(62px) scaleX(1); }
+    50%  { transform: translateX(62px) scaleX(-1); }
+    98%  { transform: translateX(0) scaleX(-1); }
+    100% { transform: translateX(0) scaleX(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mower-icon { animation: none; }
+  }
+  @media (max-width: 480px) {
+    .mower-scene { display: none; }
+  }
+
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 0 clamp(1rem, 4vw, 2.5rem);
+  }
+
+  .weektabs {
+    display: flex;
+    gap: 0.4rem;
+    margin-top: 1.1rem;
+    flex-wrap: wrap;
+  }
+  .weektab {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink-dim);
+    cursor: pointer;
+  }
+  .weektab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .weektab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 1rem;
+  }
+  .stat {
+    background: var(--panel);
+    padding: 0.85rem 0.9rem;
+  }
+  .stat .label {
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin: 0 0 0.3rem;
+  }
+  .stat .value {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(1.05rem, 2.4vw, 1.4rem);
+    font-weight: 700;
+    margin: 0;
+  }
+  .stat.done .value { color: var(--accent); }
+
+  .weektotals {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr) 1.2fr;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 0.6rem;
+  }
+  .wt {
+    background: var(--panel);
+    padding: 0.6rem 0.7rem;
+    text-align: center;
+  }
+  .wt.active { background: color-mix(in srgb, var(--accent) 10%, var(--panel)); }
+  .wt.month {
+    background: var(--band);
+    color: var(--band-ink);
+  }
+  .wt.month .wt-label,
+  .wt.month .wt-count { color: #C7D3BE; }
+  .wt.month .wt-value { color: var(--band-ink); }
+  .wt .wt-label {
+    font-size: 0.64rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin: 0 0 0.25rem;
+  }
+  .wt .wt-value {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 1.02rem;
+    margin: 0;
+  }
+  .wt .wt-count {
+    font-size: 0.7rem;
+    color: var(--ink-dim);
+    margin: 0.15rem 0 0;
+  }
+
+  .note {
+    margin: 1.1rem 0 0;
+    font-size: 0.85rem;
+    color: var(--ink-dim);
+    line-height: 1.5;
+  }
+
+  .route {
+    margin-top: 1.9rem;
+  }
+  .route-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 0.6rem;
+  }
+  .route-head h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: -0.005em;
+  }
+  .route-head .count {
+    font-size: 0.78rem;
+    color: var(--ink-dim);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .row {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto auto auto;
+    align-items: center;
+    gap: 0.15rem 0.8rem;
+    padding: 0.6rem 0.6rem 0.6rem 0.5rem;
+    border-bottom: 1px solid var(--line);
+    border-left: 3px solid transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .row:last-child { border-bottom: none; }
+  .row.biweekly { background: color-mix(in srgb, var(--biweekly) 10%, transparent); }
+  .row.biweekly::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--biweekly);
+  }
+  .row.done-this-week { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  .row.is-paid .rate { color: var(--accent); }
+
+  .weekgrid {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    display: flex;
+    gap: 4px;
+  }
+  .wk {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink-dim);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .wk.on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .wk.current { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent); }
+  .wk:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .who {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .who .name {
+    font-weight: 700;
+    font-size: 0.98rem;
+  }
+  .who .addr {
+    font-size: 0.82rem;
+    color: var(--ink-dim);
+  }
+  .meta {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.15rem;
+  }
+  .pill {
+    font-size: 0.68rem;
+    letter-spacing: 0.03em;
+    padding: 0.12rem 0.5rem;
+    border-radius: 99px;
+    border: 1px solid var(--line);
+    color: var(--ink-dim);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  .pill.biweekly {
+    color: var(--biweekly);
+    border-color: var(--biweekly);
+    background: var(--biweekly-bg);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .pill.flag {
+    color: var(--warn);
+    border-color: var(--warn);
+    background: var(--warn-bg);
+    font-family: -apple-system, "Segoe UI", sans-serif;
+  }
+  .phone {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    color: var(--ink-dim);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    text-align: right;
+  }
+  .rate {
+    grid-column: 4;
+    grid-row: 1 / span 2;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-weight: 700;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    min-width: 3rem;
+  }
+  .paidbtn {
+    grid-column: 5;
+    grid-row: 1 / span 2;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    padding: 0.4rem 0.65rem;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink-dim);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .paidbtn.on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .paidbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .foot {
+    margin-top: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .foot p {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--ink-dim);
+  }
+  .reset {
+    background: none;
+    border: 1px solid var(--line);
+    color: var(--ink-dim);
+    font-size: 0.78rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .reset:hover { border-color: var(--warn); color: var(--warn); }
+  .reset:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  @media (max-width: 560px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .weektotals { grid-template-columns: repeat(3, 1fr); }
+    .wt.month { grid-column: 1 / -1; }
+    .row {
+      grid-template-columns: 1fr auto;
+      row-gap: 0.4rem;
+    }
+    .weekgrid { grid-column: 1 / -1; grid-row: 1; order: 1; }
+    .who { grid-column: 1; grid-row: 2; }
+    .meta { grid-column: 1; grid-row: 3; }
+    .phone { display: none; }
+    .rate { grid-column: 2; grid-row: 2; }
+    .paidbtn { grid-column: 2; grid-row: 3; justify-self: end; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .row { transition: none; }
+  }
+</style>
+
+<div class="band">
+  <p class="band-eyebrow">Z&amp;D Landscaping · Mowing Schedule</p>
+  <h1>July — mow &amp; payment tracker</h1>
+  <p class="sub">Fifteen stops across four routes, including Courtney's new start. Pick the current week below, then check off each yard as you mow it — payment is tracked once a month with the Paid button on the right.</p>
+
+  <div class="mower-scene" aria-hidden="true">
+    <div class="mower-strip"></div>
+    <div class="mower-icon">
+      <svg viewBox="0 0 12 8" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="0" width="1" height="1" fill="#2B2F24"/>
+        <rect x="1" y="1" width="2" height="1" fill="#2B2F24"/>
+        <rect x="2" y="2" width="1" height="1" fill="#2B2F24"/>
+        <rect x="2" y="3" width="6" height="1" fill="#C6402F"/>
+        <rect x="8" y="3" width="2" height="1" fill="#9AA08C"/>
+        <rect x="2" y="4" width="6" height="1" fill="#E1573C"/>
+        <rect x="8" y="4" width="2" height="1" fill="#9AA08C"/>
+        <rect x="2" y="5" width="8" height="1" fill="#C6402F"/>
+        <rect x="3" y="6" width="2" height="1" fill="#1B1F16"/>
+        <rect x="7" y="6" width="2" height="1" fill="#1B1F16"/>
+        <rect x="3" y="7" width="2" height="1" fill="#1B1F16"/>
+        <rect x="7" y="7" width="2" height="1" fill="#1B1F16"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="weektabs" id="weektabs" role="tablist"></div>
+  <p class="note">Week 1: only Jaime and Alyssa got mowed before the mower broke down. Everyone else is being caught up this Monday, bi-weekly stops included.</p>
+
+  <div class="stats">
+    <div class="stat done">
+      <p class="label">Mowed this week</p>
+      <p class="value" id="stat-done">0 / 15</p>
+    </div>
+    <div class="stat">
+      <p class="label">Left this week</p>
+      <p class="value" id="stat-left">15</p>
+    </div>
+    <div class="stat">
+      <p class="label">Clients paid this month</p>
+      <p class="value" id="stat-paid">0 / 0</p>
+    </div>
+  </div>
+
+  <div class="weektotals" id="weektotals"></div>
+
+  <p class="note" id="expected-note"></p>
+
+  <div id="routes"></div>
+
+  <div class="foot">
+    <p>Marks save to this browser only.</p>
+    <button class="reset" id="reset-btn" type="button">Uncheck all boxes</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var MOW_KEY = "zd-july-mowing-weeks-v1";
+  var PAID_KEY = "zd-july-mowing-paid-v1";
+  var WEEK_SEL_KEY = "zd-july-mowing-selected-week-v1";
+  var WEEKS = [1, 2, 3, 4];
+
+  var routes = [
+    {
+      name: "Riverwoods Loop",
+      stops: [
+        { id: "arnab-114-riverwoods", name: "Arnab", phone: "917-378-2204", addr: "114 Riverwoods", rate: 40, freq: "biweekly" },
+        { id: "peter-228-riverwoods", name: "Peter", phone: "502-435-3240", addr: "228 Riverwoods", rate: 35, freq: "weekly" },
+        { id: "melissa-250-riverwoods", name: "Melissa", phone: "267-261-4383", addr: "250 Riverwoods", rate: 35, freq: "weekly" },
+        { id: "selina-247-riverwoods", name: "Selina", phone: null, addr: "247 Riverwoods", rate: 40, freq: "biweekly" },
+        { id: "connie-259-w-riverwoods", name: "Connie", phone: "609-658-2306", addr: "259 West Riverwoods", rate: 40, freq: "weekly" },
+        { id: "joanne-261-w-riverwoods", name: "Joanne", phone: "215-499-6161", addr: "261 West Riverwoods", rate: 35, freq: "weekly" }
+      ]
+    },
+    {
+      name: "Norwalk &amp; Bridgewater",
+      stops: [
+        { id: "susie-604-norwalk", name: "Susie", phone: "215-901-0700", addr: "604 Norwalk Way", rate: 40, freq: "weekly" },
+        { id: "tara-609-norwalk", name: "Tara", phone: "215-205-8828", addr: "609 Norwalk Way", rate: 35, freq: "weekly" },
+        { id: "jaime-118-bridgewater", name: "Jaime", phone: "847-736-2489", addr: "118 Bridgewater Dr", rate: 40, freq: "weekly" },
+        { id: "alyssa-115-bridgewater", name: "Alyssa", phone: "315-982-8906", addr: "115 Bridgewater Dr", rate: 40, freq: "weekly" }
+      ]
+    },
+    {
+      name: "Creekside &amp; Austin Ct",
+      stops: [
+        { id: "mike-229-creekside", name: "Mike", phone: "347-424-3976", addr: "229 Creekside Dr", rate: 40, freq: "weekly" },
+        { id: "tricia-106-austin", name: "Tricia", phone: "215-262-0687", addr: "106 Austin Ct", rate: 50, freq: "weekly" }
+      ]
+    },
+    {
+      name: "Outliers",
+      stops: [
+        { id: "tony-510-windmere", name: "Tony", phone: "609-273-2599", addr: "510 Windmere Way", rate: null, freq: "weekly" },
+        { id: "greg-6610-chapel", name: "Greg", phone: "973-951-9433", addr: "6610 Chapel Road", rate: 50, freq: "biweekly" },
+        { id: "courtney-742-brighten", name: "Courtney", phone: null, addr: "742 Brighten Way", rate: 50, freq: "weekly" }
+      ]
+    }
+  ];
+
+  var allStops = [];
+  routes.forEach(function (r) { r.stops.forEach(function (s) { allStops.push(s); }); });
+
+  function loadJSON(key, fallback) {
+    try {
+      var v = JSON.parse(localStorage.getItem(key));
+      return v || fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+  function saveJSON(key, val) {
+    localStorage.setItem(key, JSON.stringify(val));
+  }
+
+  // Only Jaime and Alyssa had been mowed before the breakdown. That's just
+  // the starting point the first time the page loads — after that, whatever
+  // is saved in this browser is the source of truth.
+  var mowMap = loadJSON(MOW_KEY, null);
+  if (!mowMap) {
+    mowMap = {};
+    ["jaime-118-bridgewater", "alyssa-115-bridgewater"].forEach(function (id) {
+      mowMap[id] = { 1: true };
+    });
+    saveJSON(MOW_KEY, mowMap);
+  }
+  var paidMap = loadJSON(PAID_KEY, {});
+  var selectedWeek = loadJSON(WEEK_SEL_KEY, 1);
+
+  function isDone(stopId, week) {
+    return !!(mowMap[stopId] && mowMap[stopId][week]);
+  }
+  function setDone(stopId, week, val) {
+    if (!mowMap[stopId]) mowMap[stopId] = {};
+    mowMap[stopId][week] = val;
+    saveJSON(MOW_KEY, mowMap);
+  }
+
+  function money(n) {
+    return "$" + n.toLocaleString("en-US");
+  }
+
+  function renderWeekTabs() {
+    var el = document.getElementById("weektabs");
+    el.innerHTML = "";
+    WEEKS.forEach(function (w) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "weektab" + (w === selectedWeek ? " active" : "");
+      btn.textContent = "Week " + w;
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", String(w === selectedWeek));
+      btn.addEventListener("click", function () {
+        selectedWeek = w;
+        saveJSON(WEEK_SEL_KEY, selectedWeek);
+        render();
+      });
+      el.appendChild(btn);
+    });
+  }
+
+  function renderWeekTotals() {
+    var el = document.getElementById("weektotals");
+    el.innerHTML = "";
+    var monthTotal = 0;
+    var monthCount = 0;
+    WEEKS.forEach(function (w) {
+      var stops = allStops.filter(function (s) { return isDone(s.id, w); });
+      var total = stops.filter(function (s) { return !!s.rate; })
+        .reduce(function (sum, s) { return sum + s.rate; }, 0);
+      monthTotal += total;
+      monthCount += stops.length;
+      var tile = document.createElement("div");
+      tile.className = "wt" + (w === selectedWeek ? " active" : "");
+      tile.innerHTML =
+        "<p class=\"wt-label\">Week " + w + "</p>" +
+        "<p class=\"wt-value\">" + money(total) + "</p>" +
+        "<p class=\"wt-count\">" + stops.length + " mowed</p>";
+      el.appendChild(tile);
+    });
+
+    var monthTile = document.createElement("div");
+    monthTile.className = "wt month";
+    monthTile.innerHTML =
+      "<p class=\"wt-label\">Month total</p>" +
+      "<p class=\"wt-value\">" + money(monthTotal) + "</p>" +
+      "<p class=\"wt-count\">" + monthCount + " mows logged</p>";
+    el.appendChild(monthTile);
+  }
+
+  function render() {
+    renderWeekTabs();
+    renderWeekTotals();
+
+    var routesEl = document.getElementById("routes");
+    routesEl.innerHTML = "";
+
+    routes.forEach(function (route) {
+      var section = document.createElement("div");
+      section.className = "route";
+
+      var doneCount = route.stops.filter(function (s) { return isDone(s.id, selectedWeek); }).length;
+
+      var head = document.createElement("div");
+      head.className = "route-head";
+      head.innerHTML = "<h2>" + route.name + "</h2><span class=\"count\">" + doneCount + " / " + route.stops.length + " mowed this week</span>";
+      section.appendChild(head);
+
+      route.stops.forEach(function (stop) {
+        var row = document.createElement("div");
+        row.className = "row" + (isDone(stop.id, selectedWeek) ? " done-this-week" : "") + (paidMap[stop.id] ? " is-paid" : "") + (stop.freq === "biweekly" ? " biweekly" : "");
+        row.dataset.id = stop.id;
+
+        var pills = "";
+        if (stop.freq === "biweekly") pills += "<span class=\"pill biweekly\">bi-weekly</span>";
+        if (!stop.rate) pills += "<span class=\"pill flag\">rate needed</span>";
+        if (!stop.phone) pills += "<span class=\"pill flag\">phone needed</span>";
+
+        var weekBtns = WEEKS.map(function (w) {
+          var on = isDone(stop.id, w);
+          var current = w === selectedWeek;
+          return "<button class=\"wk" + (on ? " on" : "") + (current ? " current" : "") +
+            "\" type=\"button\" data-week=\"" + w + "\" aria-pressed=\"" + on +
+            "\" aria-label=\"" + stop.name + " week " + w + "\">" + w + "</button>";
+        }).join("");
+
+        row.innerHTML =
+          "<div class=\"weekgrid\">" + weekBtns + "</div>" +
+          "<div class=\"who\"><div class=\"name\">" + stop.name + "</div><div class=\"addr\">" + stop.addr + "</div></div>" +
+          "<div class=\"meta\">" + pills + "</div>" +
+          "<div class=\"phone\">" + (stop.phone || "—") + "</div>" +
+          "<div class=\"rate\">" + (stop.rate ? money(stop.rate) : "—") + "</div>" +
+          "<button class=\"paidbtn" + (paidMap[stop.id] ? " on" : "") + "\" type=\"button\" aria-pressed=\"" + (!!paidMap[stop.id]) +
+            "\" title=\"Covers the whole month of July, not a single week\">" +
+            (paidMap[stop.id] ? "Paid" : "Mark paid") +
+          "</button>";
+
+        row.querySelectorAll(".wk").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var w = Number(btn.dataset.week);
+            setDone(stop.id, w, !isDone(stop.id, w));
+            render();
+          });
+        });
+
+        row.querySelector(".paidbtn").addEventListener("click", function () {
+          paidMap[stop.id] = !paidMap[stop.id];
+          saveJSON(PAID_KEY, paidMap);
+          render();
+        });
+
+        section.appendChild(row);
+      });
+
+      routesEl.appendChild(section);
+    });
+
+    updateStats();
+  }
+
+  function updateStats() {
+    var doneCount = allStops.filter(function (s) { return isDone(s.id, selectedWeek); }).length;
+    var paidCount = allStops.filter(function (s) { return paidMap[s.id]; }).length;
+
+    document.getElementById("stat-done").textContent = doneCount + " / " + allStops.length;
+    document.getElementById("stat-left").textContent = String(allStops.length - doneCount);
+    document.getElementById("stat-paid").textContent = paidCount + " / " + allStops.length;
+
+    var missing = allStops.filter(function (s) { return !s.rate || !s.phone; })
+      .map(function (s) { return s.name + " (" + (!s.rate ? "rate" : "phone") + ")"; });
+    var noteEl = document.getElementById("expected-note");
+    if (missing.length) {
+      noteEl.textContent = "Needs info: " + missing.join(", ") + ".";
+      noteEl.style.display = "";
+    } else {
+      noteEl.style.display = "none";
+    }
+  }
+
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    if (confirm("Uncheck every mow box for all 4 weeks? Paid marks stay as they are.")) {
+      mowMap = {};
+      saveJSON(MOW_KEY, mowMap);
+      render();
+    }
+  });
+
+  render();
+})();
+</script>
