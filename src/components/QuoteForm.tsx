@@ -7,7 +7,7 @@ import { useState, FormEvent } from "react";
 // 2. Replace the FORMSPREE_ENDPOINT below with your form's endpoint
 // 3. Remove the simulateSubmit block in handleSubmit
 
-const FORMSPREE_ENDPOINT = "https://formspree.io/f/YOUR_FORM_ID";
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/meajvvyz";
 
 type FormState = "idle" | "submitting" | "success" | "error";
 
@@ -50,18 +50,12 @@ export default function QuoteForm() {
     setErrorMessage("");
 
     try {
-      // ----- Formspree integration -----
-      // Uncomment the lines below once you've added your Formspree endpoint above.
-      // const res = await fetch(FORMSPREE_ENDPOINT, {
-      //   method: "POST",
-      //   headers: { "Content-Type": "application/json", Accept: "application/json" },
-      //   body: JSON.stringify(formData),
-      // });
-      // if (!res.ok) throw new Error("Submission failed");
-
-      // Placeholder: simulates a successful submission in dev
-      await new Promise((resolve) => setTimeout(resolve, 1200));
-      void FORMSPREE_ENDPOINT; // suppress unused variable warning until wired up
+      const res = await fetch(FORMSPREE_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(formData),
+      });
+      if (!res.ok) throw new Error("Submission failed");
 
       setState("success");
       setFormData(initialData);

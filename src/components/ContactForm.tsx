@@ -6,7 +6,7 @@ import { useState, FormEvent } from "react";
 // 1. Sign up at formspree.io and create a separate form for contact messages
 // 2. Replace the FORMSPREE_ENDPOINT below with that form's endpoint
 
-const FORMSPREE_ENDPOINT = "https://formspree.io/f/YOUR_CONTACT_FORM_ID";
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/meajvvyz";
 
 type FormState = "idle" | "submitting" | "success" | "error";
 
@@ -36,16 +36,12 @@ export default function ContactForm() {
     setErrorMessage("");
 
     try {
-      // Uncomment to enable Formspree:
-      // const res = await fetch(FORMSPREE_ENDPOINT, {
-      //   method: "POST",
-      //   headers: { "Content-Type": "application/json", Accept: "application/json" },
-      //   body: JSON.stringify(formData),
-      // });
-      // if (!res.ok) throw new Error("Submission failed");
-
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      void FORMSPREE_ENDPOINT;
+      const res = await fetch(FORMSPREE_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(formData),
+      });
+      if (!res.ok) throw new Error("Submission failed");
 
       setState("success");
       setFormData(initialData);

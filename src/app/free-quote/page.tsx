@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 
 const PHONE = "(267) 894-6861";
 const PHONE_HREF = "tel:+12678946861";
+const FALL_PROMO_DEADLINE = "October 31";
 
 export default function FreeQuotePage() {
   return (
@@ -35,6 +36,9 @@ export default function FreeQuotePage() {
           <p className="text-gray-300 text-lg max-w-xl mx-auto">
             Fill out the form below and we&apos;ll get back to you within 24 hours with a no-obligation estimate.
           </p>
+          <div className="inline-flex items-center gap-2 mt-6 bg-green-600/15 border border-green-500/30 text-green-300 text-sm font-semibold px-5 py-2.5 rounded-full">
+            🍂 $50 Off Fall Cleanups — Book by {FALL_PROMO_DEADLINE}
+          </div>
         </div>
       </section>
 
@@ -44,6 +48,16 @@ export default function FreeQuotePage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
             {/* Sidebar */}
             <div className="lg:col-span-1 space-y-6">
+              <div className="bg-gradient-to-br from-green-600 to-green-700 rounded-2xl p-7 text-white">
+                <span className="text-xs font-semibold uppercase tracking-widest text-green-200">Limited Time</span>
+                <h3 className="text-xl font-bold mt-1 mb-2" style={{ fontFamily: "var(--font-montserrat)" }}>
+                  $50 Off Fall Cleanups
+                </h3>
+                <p className="text-green-100 text-sm">
+                  Book your fall cleanup by {FALL_PROMO_DEADLINE} and save $50. Mention this offer when you submit your quote request.
+                </p>
+              </div>
+
               <div className="bg-white rounded-2xl p-7 shadow-sm border border-gray-100">
                 <h2
                   className="text-xl font-bold text-gray-900 mb-5"
